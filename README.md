@@ -5,6 +5,10 @@
 改自 [bujue3709/threads-excel-camouflage](https://github.com/bujue3709/threads-excel-camouflage)（MIT 授權，見 `LICENSE`）。
 抓貼文、收合附件、快捷鍵這些邏輯沿用原專案，主要改的是外觀。
 
+![收件匣畫面](docs/screenshot.png)
+
+截圖中的帳號與貼文內容都是示意用的假資料。
+
 ## 改了什麼
 
 - 上方換成信箱的搜尋列，左邊加上收件匣、已加星號等側欄。側欄的連結對應到 Threads 的頁面：
