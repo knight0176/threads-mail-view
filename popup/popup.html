@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>郵件檢視</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 272px; color: #1f1f1f; background: #f6f8fc; font: 13px "Segoe UI", "Microsoft JhengHei", sans-serif; }
+    h1 { margin: 0; padding: 13px 16px; color: #fff; background: #c5221f; font-size: 15px; }
+    main { padding: 3px 16px 12px; }
+    label { display: flex; align-items: center; gap: 9px; min-height: 41px; border-bottom: 1px solid #e0e3e7; cursor: pointer; }
+    input { accent-color: #0b57d0; margin: 0; }
+    kbd { margin-left: auto; color: #5f6368; font-size: 11px; white-space: nowrap; }
+    p { min-height: 17px; margin: 9px 0 0; color: #5f6368; font-size: 11px; }
+  </style>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <h1>郵件檢視</h1>
+  <main>
+    <label><input type="checkbox" id="enabled" disabled> 郵件偽裝 <kbd>Alt + X</kbd></label>
+    <label><input type="checkbox" id="collapseMedia" disabled> 預設收合附件</label>
+    <label><input type="checkbox" id="masked" disabled> 目前分頁蓋上假收件匣 <kbd>Alt + B</kbd></label>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

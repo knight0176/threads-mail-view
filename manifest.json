@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Threads Mail View",
+  "version": "0.1.0",
+  "description": "Shows the Threads web feed as an email-style inbox, with collapsed attachments and a fake inbox cover.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "Mail View",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.threads.com/*",
+        "https://www.threads.net/*"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "js": [
+        "brand.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Personal branding files and screenshots of real Threads posts stay local.
+brand.*.js
+!brand.public.js
+brand-*.bat
+!brand-public.bat
+screenshots/
+assets/

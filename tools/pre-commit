@@ -1,0 +1,13 @@
+#!/bin/sh
+# Blocks a commit unless the staged brand.js matches brand.public.js,
+# so personal branding never gets published.
+# Install once: copy this file to .git/hooks/pre-commit
+if [ "$(git show :brand.js 2>/dev/null)" != "$(git show :brand.public.js 2>/dev/null)" ]; then
+  echo "brand.js 不是公開版，不能提交。先執行 brand-public.bat，提交完再切回你自己的外觀。" >&2
+  exit 1
+fi
+if git diff --cached --name-only | grep -q '^screenshots/'; then
+  echo "screenshots/ 裡是真實用戶的貼文截圖，不能提交。" >&2
+  exit 1
+fi
+exit 0

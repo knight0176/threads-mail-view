@@ -1,0 +1,1393 @@
+/* Threads Mail View: restyles the Threads web feed as a Gmail-like inbox.
+   Based on threads-excel-camouflage (MIT). The script only tags native Threads nodes; all looks live here. */
+
+#tec-shell,
+#tec-preview,
+#tec-mask,
+[data-tec-owned].tec-cell {
+  display: none !important;
+}
+
+html[data-excel-mode="true"],
+html[data-tec-masked="true"] {
+  --i-menu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z'/%3E%3C/svg%3E");
+  --i-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+  --i-tune: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z'/%3E%3C/svg%3E");
+  --i-help: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z'/%3E%3C/svg%3E");
+  --i-gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E");
+  --i-apps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z'/%3E%3C/svg%3E");
+  --i-refresh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z'/%3E%3C/svg%3E");
+  --i-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z'/%3E%3C/svg%3E");
+  --i-inbox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5a2 2 0 0 0-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z'/%3E%3C/svg%3E");
+  --i-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z'/%3E%3C/svg%3E");
+  --i-all: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z'/%3E%3C/svg%3E");
+  --i-social: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'/%3E%3C/svg%3E");
+  --i-sent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.01 21L23 12 2.01 3 2 10l15 2-15 2z'/%3E%3C/svg%3E");
+  --i-draft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z'/%3E%3C/svg%3E");
+  --i-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1zM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7z'/%3E%3C/svg%3E");
+  --i-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/%3E%3C/svg%3E");
+  --i-clip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z'/%3E%3C/svg%3E");
+  --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+  --i-checkw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+  --i-act-reply: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z'/%3E%3C/svg%3E");
+  --i-act-forward: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z'/%3E%3C/svg%3E");
+  --i-act-share: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z'/%3E%3C/svg%3E");
+  --i-act-archive: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z'/%3E%3C/svg%3E");
+  --i-chat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z'/%3E%3C/svg%3E");
+  --i-meet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z'/%3E%3C/svg%3E");
+  --i-snooze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z'/%3E%3C/svg%3E");
+  --i-label: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16zM16 17H5V7h11l3.55 5L16 17z'/%3E%3C/svg%3E");
+  --i-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'/%3E%3C/svg%3E");
+  --i-shop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z'/%3E%3C/svg%3E");
+  --i-forum: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4v7H5.17L4 12.17V4h11m1-2H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1V3c0-.55-.45-1-1-1zm5 4h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1z'/%3E%3C/svg%3E");
+  --i-tag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM13 20.01L4 11V4h7v-.01l9 9-7 7.02zM6.5 5C5.67 5 5 5.67 5 6.5S5.67 8 6.5 8 8 7.33 8 6.5 7.33 5 6.5 5z'/%3E%3C/svg%3E");
+  --i-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E");
+  --i-chevl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z'/%3E%3C/svg%3E");
+  --i-chevr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/%3E%3C/svg%3E");
+  --i-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'/%3E%3C/svg%3E");
+  --i-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'/%3E%3C/svg%3E");
+  --i-starf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3C/svg%3E");
+  --tec-bg: #f6f8fc;
+  --tec-panel: #fff;
+  --tec-line: rgba(100, 121, 143, .122);
+  --tec-ink: #1f1f1f;
+  --tec-muted: #444746;
+  --tec-soft: #5f6368;
+  --tec-blue: #0b57d0;
+  --tec-select: #c2dbff;
+  --tec-read: #f2f6fc;
+  --tec-font: "Google Sans", Roboto, "Segoe UI", Arial, "Microsoft JhengHei", "PingFang TC", sans-serif;
+  --tec-top: 64px;
+  --tec-toolbar: 48px;
+  --tec-rail: 68px;
+  --tec-sidebar: 256px;
+  --tec-side: calc(var(--tec-rail) + var(--tec-sidebar));
+  --tec-right: 56px;
+  --tec-cats: 56px;
+  --tec-shell-height: calc(var(--tec-top) + var(--tec-toolbar) + var(--tec-cats));
+  --tec-columns: 40px 32px clamp(120px, 14vw, 200px) minmax(0, 1fr) clamp(64px, 7vw, 92px);
+  color-scheme: light !important;
+}
+
+html[data-excel-mode="true"] {
+  scroll-padding-block-start: var(--tec-shell-height) !important;
+}
+
+html[data-excel-mode="true"] body {
+  background: var(--tec-bg) !important;
+  overflow-x: hidden !important;
+}
+
+html[data-excel-mode="true"] .tec-ui,
+html[data-tec-masked="true"] .tec-ui {
+  box-sizing: border-box !important;
+  direction: ltr !important;
+  color: var(--tec-ink) !important;
+  font: 14px/1.4 var(--tec-font) !important;
+  letter-spacing: normal !important;
+  text-align: start !important;
+}
+
+.tec-ui *,
+[data-tec-owned].tec-cell,
+[data-tec-owned].tec-cell * {
+  box-sizing: border-box !important;
+}
+
+/* ---------- icons ---------- */
+
+.tec-icon,
+.tec-folder-icon,
+.tec-compose::before,
+.tec-file::before {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  width: 20px !important;
+  height: 20px !important;
+  background: currentColor !important;
+  -webkit-mask: var(--tec-i) center / contain no-repeat !important;
+  mask: var(--tec-i) center / contain no-repeat !important;
+}
+
+.tec-menu { --tec-i: var(--i-menu); }
+.tec-search-icon { --tec-i: var(--i-search); }
+.tec-tune { --tec-i: var(--i-tune); }
+.tec-help { --tec-i: var(--i-help); }
+.tec-gear { --tec-i: var(--i-gear); }
+.tec-apps { --tec-i: var(--i-apps); }
+.tec-refresh { --tec-i: var(--i-refresh); }
+.tec-more { --tec-i: var(--i-more); }
+.tec-folder-inbox { --tec-i: var(--i-inbox); }
+.tec-folder-chat { --tec-i: var(--i-chat); }
+.tec-folder-meet { --tec-i: var(--i-meet); }
+.tec-folder-snooze { --tec-i: var(--i-snooze); }
+.tec-folder-label { --tec-i: var(--i-label); }
+.tec-folder-info { --tec-i: var(--i-info); }
+.tec-folder-shop { --tec-i: var(--i-shop); }
+.tec-folder-forum { --tec-i: var(--i-forum); }
+.tec-folder-tag { --tec-i: var(--i-tag); }
+.tec-folder-caret, .tec-caret { --tec-i: var(--i-caret); }
+.tec-chev-left { --tec-i: var(--i-chevl); }
+.tec-chev-right { --tec-i: var(--i-chevr); }
+.tec-arrow-back { --tec-i: var(--i-back); }
+.tec-plus { --tec-i: var(--i-plus); }
+.tec-act-reply { --tec-i: var(--i-act-reply); }
+.tec-act-forward { --tec-i: var(--i-act-forward); }
+.tec-act-share { --tec-i: var(--i-act-share); }
+.tec-act-archive { --tec-i: var(--i-act-archive); }
+.tec-folder-star { --tec-i: var(--i-star); }
+.tec-folder-all { --tec-i: var(--i-all); }
+.tec-folder-social { --tec-i: var(--i-social); }
+.tec-folder-sent { --tec-i: var(--i-sent); }
+.tec-folder-draft { --tec-i: var(--i-draft); }
+.tec-folder-trash { --tec-i: var(--i-trash); }
+
+.tec-logo {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  width: 34px !important;
+  height: 34px !important;
+  background: var(--i-logo) center / contain no-repeat !important;
+}
+
+/* ---------- top bar ---------- */
+
+html[data-excel-mode="true"][data-tec-detail] {
+  --tec-cats: 64px;
+}
+
+html[data-excel-mode="true"] #tec-shell {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 0 auto !important;
+  z-index: 40 !important;
+  block-size: var(--tec-shell-height) !important;
+  background: var(--tec-bg) !important;
+  user-select: none !important;
+}
+
+#tec-shell .tec-topbar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: var(--tec-top) !important;
+  padding: 8px 16px 8px 22px !important;
+}
+
+#tec-shell .tec-menu {
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 20px 0 0 !important;
+  color: var(--tec-muted) !important;
+}
+
+#tec-shell .tec-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 0 calc(var(--tec-side) - 74px) !important;
+}
+
+.tec-brand-name {
+  color: var(--tec-muted) !important;
+  font: 400 22px/1 var(--tec-font) !important;
+  letter-spacing: -.2px !important;
+}
+
+#tec-shell .tec-search {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  flex: 0 1 720px !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  padding: 0 16px 0 18px !important;
+  border-radius: 24px !important;
+  background: #e9eef6 !important;
+  color: var(--tec-muted) !important;
+}
+
+#tec-shell .tec-search .tec-icon { width: 24px !important; height: 24px !important; }
+
+#tec-shell .tec-search-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  color: var(--tec-ink) !important;
+  font: 16px/1 var(--tec-font) !important;
+  user-select: text !important;
+}
+
+#tec-shell .tec-account {
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  margin-inline-start: auto !important;
+  color: var(--tec-muted) !important;
+}
+
+#tec-shell .tec-account > .tec-icon { width: 24px !important; height: 24px !important; }
+
+#tec-shell .tec-status-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 40px !important;
+  padding: 0 10px 0 14px !important;
+  border-radius: 20px !important;
+  background: #e9eef6 !important;
+  color: var(--tec-ink) !important;
+  font: 500 14px/1 var(--tec-font) !important;
+}
+
+#tec-shell .tec-dot {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background: #1e8e3e !important;
+}
+
+#tec-shell .tec-status-pill .tec-caret { width: 18px !important; height: 18px !important; }
+
+.tec-avatar {
+  display: grid !important;
+  place-items: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  margin-inline-start: 4px !important;
+  border-radius: 50% !important;
+  background: #1e8e3e !important;
+  color: #fff !important;
+  font: 500 15px/1 var(--tec-font) !important;
+}
+
+/* ---------- left app rail ---------- */
+
+#tec-shell .tec-rail {
+  position: fixed !important;
+  inset: var(--tec-top) auto 0 0 !important;
+  width: var(--tec-rail) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding-top: 8px !important;
+  background: var(--tec-bg) !important;
+}
+
+#tec-shell .tec-rail-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 4px !important;
+  color: var(--tec-muted) !important;
+  font: 500 12px/1 var(--tec-font) !important;
+}
+
+#tec-shell .tec-rail-pill {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 56px !important;
+  height: 32px !important;
+  border-radius: 16px !important;
+}
+
+#tec-shell .tec-rail-active .tec-rail-pill { background: #d3e3fd !important; color: #041e49 !important; }
+#tec-shell .tec-rail-active { color: var(--tec-ink) !important; }
+
+#tec-shell .tec-badge {
+  position: absolute !important;
+  top: -4px !important;
+  left: 30px !important;
+  min-width: 16px !important;
+  padding: 2px 4px !important;
+  border: 2px solid var(--tec-bg) !important;
+  border-radius: 10px !important;
+  background: #b3261e !important;
+  color: #fff !important;
+  font: 500 10px/1 var(--tec-font) !important;
+  text-align: center !important;
+}
+
+/* ---------- sidebar ---------- */
+
+#tec-shell .tec-side {
+  position: fixed !important;
+  inset: var(--tec-top) auto 0 var(--tec-rail) !important;
+  width: var(--tec-sidebar) !important;
+  padding: 8px 16px 16px 0 !important;
+  overflow-y: auto !important;
+  scrollbar-width: none !important;
+  background: var(--tec-bg) !important;
+}
+
+#tec-shell .tec-compose {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  height: 56px !important;
+  margin: 0 0 16px 12px !important;
+  padding: 0 26px 0 16px !important;
+  border-radius: 16px !important;
+  background: #c2e7ff !important;
+  color: #001d35 !important;
+  font: 500 14px/1 var(--tec-font) !important;
+  cursor: default !important;
+}
+
+#tec-shell .tec-compose::before {
+  content: "" !important;
+  width: 24px !important;
+  height: 24px !important;
+  --tec-i: var(--i-pencil);
+}
+
+#tec-shell .tec-folder {
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  height: 32px !important;
+  padding: 0 12px 0 26px !important;
+  border-radius: 0 16px 16px 0 !important;
+  color: var(--tec-ink) !important;
+  font: 400 14px/1 var(--tec-font) !important;
+  text-decoration: none !important;
+}
+
+#tec-shell .tec-folder-sub { padding-inline-start: 42px !important; }
+#tec-shell .tec-folder-sub .tec-folder-name { font-weight: 700 !important; }
+#tec-shell .tec-folder-group { position: relative !important; }
+
+#tec-shell .tec-folder-group::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 8px !important;
+  width: 14px !important;
+  height: 14px !important;
+  background: var(--tec-muted) !important;
+  -webkit-mask: var(--i-caret) center / contain no-repeat !important;
+  mask: var(--i-caret) center / contain no-repeat !important;
+}
+
+#tec-shell .tec-folder-icon { color: var(--tec-muted) !important; }
+#tec-shell .tec-folder-name { flex: 1 1 auto !important; }
+#tec-shell .tec-folder-count { font-size: 12px !important; letter-spacing: .3px !important; }
+#tec-shell .tec-folder-inbox .tec-folder-count { font-weight: 700 !important; }
+#tec-shell .tec-folder-sub .tec-folder-count { color: var(--tec-soft) !important; }
+#tec-shell a.tec-folder:hover { background: #e8ebf0 !important; }
+#tec-shell span.tec-folder { cursor: default !important; }
+
+#tec-shell .tec-folder[aria-current="page"] {
+  background: #d3e3fd !important;
+  color: #041e49 !important;
+  font-weight: 700 !important;
+}
+
+#tec-shell .tec-folder[aria-current="page"] .tec-folder-icon { color: #041e49 !important; }
+#tec-shell a.tec-folder:not([href]) { display: none !important; }
+
+#tec-shell .tec-labels {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 24px 4px 0 26px !important;
+  color: var(--tec-ink) !important;
+  font: 500 16px/1 var(--tec-font) !important;
+}
+
+#tec-shell .tec-labels .tec-icon { color: var(--tec-muted) !important; }
+
+/* ---------- top of the mail panel: toolbar + category tabs ---------- */
+
+#tec-shell .tec-panel-top {
+  margin: 0 var(--tec-right) 0 var(--tec-side) !important;
+  border-radius: 16px 16px 0 0 !important;
+  background: var(--tec-panel) !important;
+}
+
+#tec-shell .tec-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 22px !important;
+  height: var(--tec-toolbar) !important;
+  padding: 0 16px 0 18px !important;
+  color: var(--tec-muted) !important;
+}
+
+#tec-shell .tec-check-group { display: inline-flex !important; align-items: center !important; gap: 2px !important; }
+#tec-shell .tec-check-group .tec-caret { width: 16px !important; height: 16px !important; }
+#tec-shell .tec-back { display: none !important; }
+
+html[data-tec-detail] #tec-shell .tec-back {
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--tec-muted) !important;
+  cursor: pointer !important;
+}
+
+html[data-tec-detail] #tec-shell :is(.tec-check-group, .tec-cats) { display: none !important; }
+
+.tec-check {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  width: 18px !important;
+  height: 18px !important;
+  border: 2px solid #8e918f !important;
+  border-radius: 2px !important;
+}
+
+#tec-shell .tec-selection { color: var(--tec-muted) !important; font-size: 13px !important; }
+
+#tec-shell .tec-pager {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 24px !important;
+  margin-inline-start: auto !important;
+}
+
+#tec-shell .tec-range { font-size: 12px !important; color: var(--tec-soft) !important; }
+#tec-shell .tec-pager .tec-chev-left { opacity: .4 !important; }
+
+#tec-shell .tec-cats {
+  display: flex !important;
+  height: var(--tec-cats) !important;
+  border-bottom: 1px solid var(--tec-line) !important;
+}
+
+#tec-shell .tec-cat {
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  flex: 0 1 254px !important;
+  min-width: 0 !important;
+  padding: 0 16px !important;
+  color: var(--tec-muted) !important;
+  font: 500 14px/1.2 var(--tec-font) !important;
+}
+
+#tec-shell .tec-cat-active {
+  color: var(--tec-blue) !important;
+  box-shadow: inset 0 -3px 0 var(--tec-blue) !important;
+}
+
+#tec-shell .tec-cat-text { display: flex !important; flex-direction: column !important; min-width: 0 !important; gap: 3px !important; }
+#tec-shell .tec-cat-head { display: inline-flex !important; align-items: center !important; gap: 6px !important; white-space: nowrap !important; }
+
+#tec-shell .tec-cat-hint {
+  overflow: hidden !important;
+  color: var(--tec-soft) !important;
+  font: 400 12px/1.2 var(--tec-font) !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
+#tec-shell .tec-cat-badge {
+  padding: 1px 6px !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+  font: 500 11px/1.3 var(--tec-font) !important;
+}
+
+#tec-shell .tec-blue { background: #1a73e8 !important; }
+#tec-shell .tec-orange { background: #e37400 !important; }
+
+/* ---------- right app rail ---------- */
+
+#tec-shell .tec-apps-rail {
+  position: fixed !important;
+  inset: var(--tec-top) 0 0 auto !important;
+  width: var(--tec-right) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 28px !important;
+  padding-top: 18px !important;
+  color: var(--tec-muted) !important;
+  background: var(--tec-bg) !important;
+}
+
+#tec-shell .tec-app {
+  display: grid !important;
+  place-items: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50% !important;
+  color: #fff !important;
+  font: 700 9px/1 var(--tec-font) !important;
+}
+
+#tec-shell .tec-app-calendar { border-radius: 4px !important; background: #1a73e8 !important; }
+#tec-shell .tec-app-keep { background: #fbbc04 !important; }
+#tec-shell .tec-app-tasks { background: #1a73e8 !important; box-shadow: inset 0 0 0 5px #1a73e8, inset 0 0 0 7px #fff !important; }
+#tec-shell .tec-app-contacts { background: #1a73e8 !important; border-radius: 50% 50% 40% 40% !important; }
+#tec-shell .tec-app-sep { width: 20px !important; height: 1px !important; background: #c4c7c5 !important; }
+
+/* ---------- hide native chrome ---------- */
+
+html[data-excel-mode="true"] [data-tec-composer],
+html[data-excel-mode="true"] [data-tec-native-nav],
+html[data-excel-mode="true"] a[href="/"]:has(svg[aria-label="Threads" i]),
+html[data-excel-mode="true"] [data-tec-extra-column],
+html[data-excel-mode="true"] [data-tec-native-header],
+html[data-excel-mode="true"] [data-tec-part="connector"],
+html[data-excel-mode="true"] [data-tec-noise],
+html[data-excel-mode="true"] [data-tec-source-time],
+html[data-excel-mode="true"] [data-tec-source-owner] {
+  display: none !important;
+}
+
+/* The Threads layout ignores body padding, so the sidebar gap lives on the layout root itself. */
+html[data-excel-mode="true"] [data-tec-sheet] {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-inline: 0 !important;
+  padding: var(--tec-shell-height) var(--tec-right) 0 var(--tec-side) !important;
+  background: var(--tec-bg) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-sheet-path] {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  border-radius: 0 !important;
+  border-inline: 0 !important;
+  box-shadow: none !important;
+  background: var(--tec-panel) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-sheet-tools] {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  background: var(--tec-panel) !important;
+}
+
+/* ---------- reply box: Gmail compose window ---------- */
+
+html[data-excel-mode="true"] [data-tec-reply-dialog] {
+  border: 0 !important;
+  border-radius: 12px 12px 0 0 !important;
+  background: #fff !important;
+  color: var(--tec-ink) !important;
+  font: 14px/1.4 var(--tec-font) !important;
+  box-shadow: 0 4px 8px 3px rgba(60, 64, 67, .15), 0 1px 3px rgba(60, 64, 67, .3) !important;
+  overflow: hidden !important;
+}
+
+html[data-excel-mode="true"] [data-tec-reply-dialog] :is(h1, h2, [role="heading"]) {
+  color: var(--tec-ink) !important;
+  font: 500 14px/1.4 var(--tec-font) !important;
+}
+
+html[data-excel-mode="true"] :is([data-tec-thread-detail], [data-tec-reply-dialog])
+  :is([role="textbox"][contenteditable]:not([contenteditable="false"]), textarea) {
+  min-height: 28px !important;
+  padding: 6px 10px !important;
+  border: 1px solid #c4c7c5 !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: var(--tec-ink) !important;
+  font: 14px/1.4 var(--tec-font) !important;
+}
+
+html[data-excel-mode="true"] :is([data-tec-thread-detail], [data-tec-reply-dialog])
+  :is([role="textbox"][contenteditable], textarea):focus {
+  outline: 2px solid var(--tec-blue) !important;
+  outline-offset: -1px !important;
+}
+
+/* ---------- mail rows ---------- */
+
+html[data-excel-mode="true"] [data-tec-grid] {
+  display: grid !important;
+  grid-template-columns: var(--tec-columns) !important;
+  grid-template-rows: none !important;
+  grid-auto-flow: row !important;
+  grid-auto-rows: auto !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html[data-excel-mode="true"] [data-excel-processed="1"] {
+  display: block !important;
+  isolation: isolate !important;
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-block-end: 1px solid var(--tec-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--tec-panel) !important;
+  color: var(--tec-ink) !important;
+  font: 14px/1.4 var(--tec-font) !important;
+}
+
+/* Some Threads variants put the grid directly on the post root. */
+html[data-excel-mode="true"] [data-excel-processed="1"][data-tec-grid] {
+  display: grid !important;
+}
+
+/* Rows without the pseudo-unread flag (and all replies) look like already-read mail. */
+html[data-excel-mode="true"] [data-excel-processed="1"]:not([data-tec-unread]) {
+  background: var(--tec-read) !important;
+}
+
+html[data-excel-mode="true"] [data-excel-processed="1"]:hover {
+  z-index: 2 !important;
+  box-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 2px 0 rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15) !important;
+}
+
+html[data-excel-mode="true"] [data-excel-processed="1"][data-tec-selected] {
+  background: var(--tec-select) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > :is(.tec-cell, [data-tec-part="owner"], [data-tec-part="description"], [data-tec-part="thread-tools"]):not(:where([data-tec-noise])) {
+  display: block !important;
+  grid-row: 1 / span var(--tec-description-lines, 1) !important;
+  box-sizing: border-box !important;
+  align-self: stretch !important;
+  direction: ltr !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  width: auto !important;
+  height: auto !important;
+  position: relative !important;
+  inset: auto !important;
+  margin: 0 !important;
+  padding: 10px 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--tec-ink) !important;
+  font: 14px/1.4 var(--tec-font) !important;
+  text-align: start !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* column 1: checkbox (row number button) */
+html[data-excel-mode="true"] [data-tec-grid] > .tec-row-index {
+  grid-column: 1 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  padding: 11px 0 0 20px !important;
+  font-size: 0 !important;
+  cursor: pointer !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > .tec-row-index::before {
+  content: "" !important;
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  border: 2px solid #8e918f !important;
+  border-radius: 2px !important;
+  box-sizing: border-box !important;
+}
+
+html[data-excel-mode="true"] [data-tec-selected] .tec-row-index::before {
+  border-color: var(--tec-blue) !important;
+  background: var(--tec-blue) var(--i-checkw) center / 14px no-repeat !important;
+}
+
+/* column 2: star (status cell) */
+html[data-excel-mode="true"] [data-tec-grid] > .tec-status {
+  grid-column: 2 !important;
+  padding: 10px 4px 0 !important;
+  font-size: 0 !important;
+  color: #8e918f !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > .tec-status::before {
+  content: "" !important;
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  background: currentColor !important;
+  -webkit-mask: var(--i-star) center / contain no-repeat !important;
+  mask: var(--i-star) center / contain no-repeat !important;
+}
+
+html[data-excel-mode="true"] [data-excel-processed="1"]:has([data-tec-kind="Unlike"]) > [data-tec-grid] > .tec-status,
+html[data-excel-mode="true"] [data-excel-processed="1"][data-tec-grid]:has([data-tec-kind="Unlike"]) > .tec-status {
+  color: #f4b400 !important;
+}
+
+html[data-excel-mode="true"] [data-excel-processed="1"]:has([data-tec-kind="Unlike"]) .tec-status::before {
+  -webkit-mask-image: var(--i-starf) !important;
+  mask-image: var(--i-starf) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > .tec-status { cursor: pointer !important; }
+
+/* column 3: sender */
+html[data-excel-mode="true"] [data-tec-grid] > :is(.tec-owner, [data-tec-part="owner"]) {
+  grid-column: 3 !important;
+  padding-inline-start: calc(8px + var(--tec-indent, 0px)) !important;
+  align-content: start !important;
+}
+
+html[data-excel-mode="true"] [data-tec-part="owner"] > :first-child {
+  height: auto !important;
+  min-height: 0 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: start !important;
+  align-content: start !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > .tec-owner,
+html[data-excel-mode="true"] [data-tec-profile-link],
+html[data-excel-mode="true"] [data-tec-profile-link] * {
+  font: 700 14px/1.4 var(--tec-font) !important;
+  color: var(--tec-ink) !important;
+}
+
+html[data-excel-mode="true"] [data-excel-processed="1"]:not([data-tec-unread]) :is(.tec-owner, [data-tec-profile-link], [data-tec-profile-link] *) {
+  font-weight: 400 !important;
+}
+
+html[data-excel-mode="true"] [data-tec-profile-link] {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* column 4: subject / snippet (post body) */
+html[data-excel-mode="true"] [data-tec-grid] > [data-tec-part="description"] {
+  grid-column: 4 !important;
+  grid-row: auto !important;
+  color: var(--tec-muted) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > [data-tec-part="description"]:not([data-tec-last-description]) {
+  padding-block-end: 0 !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > [data-tec-part="description"] + [data-tec-part="description"] {
+  padding-block-start: 2px !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > [data-tec-part="thread-tools"] {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+  order: 1 !important;
+  padding-inline-start: 80px !important;
+  background: var(--tec-panel) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-inline-quote] {
+  min-width: 0 !important;
+  margin-block: 4px !important;
+  border: 1px solid #dadce0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+html[data-excel-mode="true"] [data-tec-part="owner"] a,
+html[data-excel-mode="true"] [data-tec-part="description"] :is(a, button, span, time, [role="button"], [dir]):not([data-tec-action]) {
+  font-family: var(--tec-font) !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+
+html[data-excel-mode="true"] [data-tec-part="description"] :is([dir], p) {
+  color: var(--tec-muted) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-part="description"] a:not([data-tec-action]) {
+  color: var(--tec-blue) !important;
+}
+
+/* attachment chips sit under the body (column 4, next free row), like Gmail */
+html[data-excel-mode="true"] [data-tec-grid] > .tec-attachment {
+  grid-column: 4 !important;
+  grid-row: auto !important;
+  min-height: 0 !important;
+  padding: 2px 8px 10px !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > .tec-attachment[data-tec-empty="true"] {
+  display: none !important;
+}
+
+html[data-excel-mode="true"] .tec-file,
+#tec-preview .tec-native-media {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+  margin: 0 4px 4px 0 !important;
+  padding: 3px 10px 3px 8px !important;
+  border: 1px solid #c4c7c5 !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  color: var(--tec-muted) !important;
+  font: 500 12px/1.3 var(--tec-font) !important;
+  text-align: start !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  cursor: pointer !important;
+}
+
+html[data-excel-mode="true"] .tec-file::before {
+  content: "" !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: #d93025 !important;
+  --tec-i: var(--i-clip);
+}
+
+html[data-excel-mode="true"] .tec-file:hover,
+html[data-excel-mode="true"] .tec-file[aria-expanded="true"] {
+  background: #f1f3f4 !important;
+}
+
+/* column 5: date */
+html[data-excel-mode="true"] [data-tec-grid] > .tec-updated {
+  grid-column: 5 !important;
+  padding-inline-end: 16px !important;
+  color: var(--tec-ink) !important;
+  font: 700 12px/1.6 var(--tec-font) !important;
+  text-align: end !important;
+  white-space: nowrap !important;
+}
+
+html[data-excel-mode="true"] [data-excel-processed="1"]:not([data-tec-unread]) .tec-updated {
+  font-weight: 400 !important;
+  color: var(--tec-soft) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > :is(.tec-owner, .tec-updated) {
+  text-decoration: none !important;
+}
+
+html[data-excel-mode="true"] [data-tec-grid] > :is(.tec-owner, .tec-updated):hover {
+  text-decoration: underline !important;
+}
+
+/* ---------- post actions renamed to mail actions ---------- */
+
+html[data-excel-mode="true"] [data-tec-actions] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 2px 0 !important;
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+}
+
+html[data-excel-mode="true"] [data-tec-part="description"] :not([data-tec-part]):has(> [data-tec-actions]:only-child),
+html[data-excel-mode="true"] [data-tec-actions] > :not([data-tec-action]) {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+
+html[data-excel-mode="true"] [data-tec-action] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  min-width: 0 !important;
+  min-height: 18px !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 14px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--tec-soft) !important;
+  font: 0/1.3 var(--tec-font) !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+
+html[data-excel-mode="true"] [data-tec-action] > * {
+  display: none !important;
+}
+
+html[data-excel-mode="true"] [data-tec-action]::after {
+  content: attr(data-tec-action) !important;
+  font: 12px/1.3 var(--tec-font) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-kind="Like"]::after { content: "加上星號" attr(data-tec-count) !important; }
+html[data-excel-mode="true"] [data-tec-kind="Unlike"]::after { content: "移除星號" attr(data-tec-count) !important; color: #b06000 !important; }
+html[data-excel-mode="true"] [data-tec-kind="Reply"]::after { content: "回覆" attr(data-tec-count) !important; }
+html[data-excel-mode="true"] [data-tec-kind="Repost"]::after { content: "轉寄" attr(data-tec-count) !important; }
+html[data-excel-mode="true"] [data-tec-kind="Undo repost"]::after { content: "取消轉寄" attr(data-tec-count) !important; }
+html[data-excel-mode="true"] [data-tec-kind="Share"]::after { content: "分享" attr(data-tec-count) !important; }
+html[data-excel-mode="true"] [data-tec-kind="Save"]::after { content: "封存" attr(data-tec-count) !important; }
+html[data-excel-mode="true"] [data-tec-kind="Unsave"]::after { content: "取消封存" attr(data-tec-count) !important; }
+
+html[data-excel-mode="true"] [data-excel-processed="1"]:hover [data-tec-action] {
+  color: var(--tec-muted) !important;
+}
+
+html[data-excel-mode="true"] [data-tec-action]:hover {
+  color: var(--tec-blue) !important;
+  text-decoration: underline !important;
+}
+
+html[data-excel-mode="true"] [data-tec-action="More"] {
+  display: none !important;
+}
+
+/* ---------- collapsed media and preview card ---------- */
+
+html[data-excel-mode="true"][data-tec-collapse]
+  [data-tec-media-box]:not([data-tec-reveal], [data-tec-preview-host], [data-tec-video-preview], [data-tec-video-player]) {
+  display: none !important;
+}
+
+html[data-excel-mode="true"][data-tec-collapse] [data-tec-preview-host] {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html[data-excel-mode="true"][data-tec-collapse] [data-tec-reveal],
+html[data-excel-mode="true"][data-tec-collapse] [data-tec-reveal] :is(img, video, picture) {
+  max-height: 420px !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+  scroll-margin-block-start: var(--tec-shell-height) !important;
+}
+
+html[data-excel-mode="true"] :is(#tec-preview, [data-tec-video-preview]:popover-open) {
+  box-sizing: border-box !important;
+  display: block !important;
+  position: fixed !important;
+  z-index: 100 !important;
+  inset: auto 24px 0 auto !important;
+  margin: 0 !important;
+  width: max-content !important;
+  height: auto !important;
+  min-width: min(300px, calc(100vw - 48px)) !important;
+  min-height: 0 !important;
+  max-width: min(600px, calc(100vw - 48px)) !important;
+  max-height: calc(100vh - var(--tec-shell-height) - 24px) !important;
+  overflow: auto !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  padding: 0 0 12px !important;
+  border: 0 !important;
+  border-radius: 12px 12px 0 0 !important;
+  background: #fff !important;
+  color: var(--tec-ink) !important;
+  font: 14px/1.4 var(--tec-font) !important;
+  box-shadow: 0 4px 8px 3px rgba(60, 64, 67, .15), 0 1px 3px rgba(60, 64, 67, .3) !important;
+}
+
+html[data-excel-mode="true"] :is(#tec-preview, [data-tec-video-preview]) .tec-preview-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin-bottom: 10px !important;
+  padding: 8px 8px 8px 16px !important;
+  background: #f2f6fc !important;
+  font-weight: 500 !important;
+}
+
+html[data-excel-mode="true"] :is(#tec-preview, [data-tec-video-preview]) .tec-preview-close,
+#tec-mask .tec-close-mask {
+  padding: 6px 16px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  color: #fff !important;
+  background: var(--tec-blue) !important;
+  font: 500 13px/1.3 var(--tec-font) !important;
+  cursor: pointer !important;
+}
+
+html[data-excel-mode="true"] #tec-preview .tec-preview-asset,
+html[data-excel-mode="true"] [data-tec-video-preview] > [data-tec-video-player] {
+  display: block !important;
+  position: static !important;
+  margin: 0 12px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: calc(100% - 24px) !important;
+  height: auto !important;
+  max-height: min(420px, calc(100vh - var(--tec-shell-height) - 82px)) !important;
+  object-fit: contain !important;
+}
+
+html[data-excel-mode="true"] [data-tec-video-preview] > :not([data-tec-video-player], [data-tec-owned]) {
+  display: none !important;
+}
+
+html[data-excel-mode="true"] :is(#tec-preview, [data-tec-video-preview]) .tec-preview-note {
+  margin: 8px 16px 0 !important;
+  color: var(--tec-soft) !important;
+  font: 12px/1.3 var(--tec-font) !important;
+}
+
+#tec-preview .tec-native-media { margin: 8px 12px 0 !important; }
+#tec-preview .tec-native-media[hidden] { display: none !important; }
+
+/* ---------- boss key: fake inbox ---------- */
+
+html[data-tec-masked="true"] {
+  overflow: hidden !important;
+}
+
+html[data-tec-masked="true"] #tec-mask[open] {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 16px 16px !important;
+  overflow: auto !important;
+  border: 0 !important;
+  background: var(--tec-bg) !important;
+}
+
+#tec-mask::backdrop { background: #f6f8fc !important; }
+
+#tec-mask .tec-mask-top {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 64px !important;
+}
+
+#tec-mask .tec-mask-search {
+  flex: 0 1 720px !important;
+  margin-inline-start: 140px !important;
+  padding: 14px 24px !important;
+  border-radius: 24px !important;
+  background: #e9eef6 !important;
+  color: var(--tec-muted) !important;
+  font-size: 16px !important;
+}
+
+#tec-mask .tec-mask-list {
+  border-radius: 16px !important;
+  background: #fff !important;
+  overflow: hidden !important;
+}
+
+#tec-mask .tec-mask-row {
+  display: grid !important;
+  grid-template-columns: 40px 32px 200px minmax(0, 1fr) 90px !important;
+  align-items: center !important;
+  height: 40px !important;
+  padding-inline: 20px 16px !important;
+  border-bottom: 1px solid var(--tec-line) !important;
+  background: var(--tec-read) !important;
+  color: var(--tec-muted) !important;
+}
+
+#tec-mask .tec-mask-row.tec-unread { background: #fff !important; color: var(--tec-ink) !important; }
+#tec-mask .tec-mask-row .tec-check { width: 18px !important; height: 18px !important; }
+
+#tec-mask .tec-star {
+  width: 20px !important;
+  height: 20px !important;
+  background: #8e918f !important;
+  -webkit-mask: var(--i-star) center / contain no-repeat !important;
+  mask: var(--i-star) center / contain no-repeat !important;
+}
+
+#tec-mask .tec-mask-sender,
+#tec-mask .tec-mask-text {
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
+#tec-mask .tec-mask-text b { font-weight: 400 !important; color: var(--tec-ink) !important; }
+#tec-mask .tec-mask-text span { color: var(--tec-soft) !important; }
+#tec-mask .tec-unread :is(.tec-mask-sender, .tec-mask-text b, .tec-mask-when) { font-weight: 700 !important; }
+#tec-mask .tec-mask-when { font-size: 12px !important; text-align: end !important; }
+#tec-mask .tec-close-mask { margin: 12px 0 !important; opacity: .25 !important; }
+#tec-mask .tec-close-mask:hover { opacity: 1 !important; }
+
+/* ---------- list mode: one line per mail, like the Gmail inbox ---------- */
+
+html[data-excel-mode="true"] .tec-line,
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > .tec-line {
+  display: none !important;
+}
+
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-tec-grid] > .tec-line {
+  display: block !important;
+  grid-column: 4 !important;
+  grid-row: 1 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  cursor: pointer !important;
+}
+
+html[data-excel-mode="true"]:not([data-tec-detail]) .tec-subject { color: var(--tec-ink) !important; }
+html[data-excel-mode="true"]:not([data-tec-detail]) .tec-snippet { color: var(--tec-soft) !important; }
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-tec-unread] .tec-subject { font-weight: 700 !important; }
+
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-tec-grid] > :is(.tec-row-index, .tec-status, .tec-owner, [data-tec-part="owner"], .tec-updated) {
+  grid-row: 1 !important;
+}
+
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-tec-grid] > :is(.tec-owner, [data-tec-part="owner"]) {
+  overflow: hidden !important;
+  max-height: 40px !important;
+}
+
+/* Native body fragments collapse to nothing but keep their boxes, so forwarded clicks open menus near the row. */
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-tec-grid] > [data-tec-part="description"] {
+  grid-row: 1 !important;
+  position: static !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  visibility: hidden !important;
+}
+
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-tec-grid] > .tec-attachment {
+  padding: 0 8px 10px !important;
+  margin-top: -4px !important;
+}
+
+/* Hover actions replace the date, as in Gmail. */
+html[data-excel-mode="true"] [data-tec-grid] > .tec-hover {
+  display: none !important;
+}
+
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-excel-processed="1"]:hover [data-tec-grid] > .tec-hover,
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-excel-processed="1"][data-tec-grid]:hover > .tec-hover {
+  display: flex !important;
+  grid-column: 5 !important;
+  grid-row: 1 !important;
+  justify-self: end !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: max-content !important;
+  min-height: 0 !important;
+  padding: 2px 8px 0 12px !important;
+  background: var(--tec-read) !important;
+  z-index: 4 !important;
+}
+
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-tec-unread] .tec-hover {
+  background: #fff !important;
+}
+
+html[data-excel-mode="true"]:not([data-tec-detail]) [data-excel-processed="1"]:hover .tec-updated {
+  visibility: hidden !important;
+}
+
+html[data-excel-mode="true"] .tec-hover-btn {
+  display: grid !important;
+  place-items: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--tec-muted) !important;
+  cursor: pointer !important;
+}
+
+html[data-excel-mode="true"] .tec-hover-btn:hover { background: rgba(68, 71, 70, .08) !important; }
+
+html[data-excel-mode="true"]:not([data-tec-detail]) .tec-attachment .tec-file:nth-of-type(n+4) {
+  display: none !important;
+}
+
+html[data-excel-mode="true"]:not([data-tec-detail]) .tec-attachment[data-tec-more]::after {
+  content: attr(data-tec-more) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  border: 1px solid #c4c7c5 !important;
+  border-radius: 16px !important;
+  color: var(--tec-muted) !important;
+  font: 500 12px/1 var(--tec-font) !important;
+}
+
+/* ---------- sender cell: name only, like Gmail ---------- */
+
+html[data-excel-mode="true"] [data-tec-part="owner"] a[href*="/search?"],
+html[data-excel-mode="true"] [data-tec-part="owner"] svg:not([data-tec-profile-link] svg) {
+  display: none !important;
+}
+
+/* ---------- opened mail: Gmail conversation view ---------- */
+
+#tec-shell .tec-thread-head { display: none !important; }
+
+html[data-tec-detail] #tec-shell .tec-thread-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  height: var(--tec-cats) !important;
+  padding: 0 24px 0 72px !important;
+  min-width: 0 !important;
+}
+
+#tec-shell .tec-thread-title {
+  overflow: hidden !important;
+  margin: 0 !important;
+  color: var(--tec-ink) !important;
+  font: 400 22px/28px var(--tec-font) !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
+#tec-shell .tec-thread-chip {
+  flex: 0 0 auto !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  background: #dde3ea !important;
+  color: var(--tec-muted) !important;
+  font: 400 12px/16px var(--tec-font) !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] {
+  grid-template-columns: 72px minmax(0, 1fr) auto 44px !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-excel-processed="1"],
+html[data-excel-mode="true"][data-tec-detail] [data-excel-processed="1"]:not([data-tec-unread]),
+html[data-excel-mode="true"][data-tec-detail] [data-excel-processed="1"]:hover,
+html[data-excel-mode="true"][data-tec-detail] [data-tec-selected] {
+  background: var(--tec-panel) !important;
+  box-shadow: none !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > .tec-row-index {
+  grid-column: 1 !important;
+  grid-row: 1 / span 2 !important;
+  padding: 16px 0 0 16px !important;
+  cursor: default !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > .tec-row-index::before,
+html[data-excel-mode="true"][data-tec-detail] [data-tec-selected] .tec-row-index::before {
+  content: attr(data-initial) !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: hsl(var(--tec-avatar-hue, 210) 40% 42%) !important;
+  color: #fff !important;
+  font: 500 18px/1 var(--tec-font) !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > :is(.tec-owner, [data-tec-part="owner"]) {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  padding: 18px 8px 0 0 !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] :is(.tec-owner, [data-tec-profile-link], [data-tec-profile-link] *) {
+  font-weight: 700 !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > .tec-updated,
+html[data-excel-mode="true"][data-tec-detail] [data-excel-processed="1"]:not([data-tec-unread]) .tec-updated {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  padding: 19px 8px 0 !important;
+  color: var(--tec-soft) !important;
+  font-weight: 400 !important;
+  font-size: 12px !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > .tec-status {
+  grid-column: 4 !important;
+  grid-row: 1 !important;
+  padding: 16px 0 0 4px !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > [data-tec-part="description"] {
+  grid-column: 2 / -1 !important;
+  padding: 0 24px 0 0 !important;
+  color: var(--tec-ink) !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > [data-tec-part="description"]:first-of-type {
+  padding-top: 4px !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-tec-grid] > .tec-attachment {
+  grid-column: 2 / -1 !important;
+  padding: 4px 24px 12px 0 !important;
+}
+
+html[data-excel-mode="true"][data-tec-detail] [data-excel-processed="1"] {
+  --tec-indent: 0px !important;
+}
+
+/* ---------- narrow windows: drop the sidebar ---------- */
+
+@media (max-width: 900px) {
+  html[data-excel-mode="true"],
+  html[data-tec-masked="true"] {
+    --tec-side: 0px;
+    --tec-right: 0px;
+    --tec-cats: 0px;
+    --tec-columns: 36px 28px minmax(80px, .9fr) minmax(0, 3fr) minmax(56px, .5fr);
+  }
+
+  #tec-shell .tec-side,
+  #tec-shell .tec-rail,
+  #tec-shell .tec-apps-rail,
+  #tec-shell .tec-cats,
+  #tec-shell .tec-brand,
+  #tec-shell .tec-account,
+  #tec-mask .tec-mask-search { display: none !important; }
+
+  #tec-shell .tec-panel-top { margin-inline: 0 !important; border-radius: 0 !important; }
+  #tec-mask .tec-mask-row { grid-template-columns: 30px 28px 110px minmax(0, 1fr) 70px !important; }
+}
